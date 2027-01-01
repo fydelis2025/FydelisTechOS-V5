@@ -1,0 +1,12 @@
+# Neuralese 2.1 - conversa local entre duas IAs
+wire canal_conversa {
+  protocol: "NRL1"
+  mode: 0x01
+  weights: [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]
+}
+vec pedido = embed("Explicar firewall de forma simples")
+vec foco = vec([1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3])
+vec sinal = hadamard(pedido, foco)
+frame quadro = pack(canal_conversa, sinal, foco)
+frame resp = send_recv(IA_A -> IA_B, quadro)
+return decode(sinal, resp)

@@ -1,0 +1,5 @@
+Noto Sans (Regular e SemiBold, subconjunto Latin) - fonte padrao do FydelisTechOS.
+Copyright The Noto Project Authors. Licenca SIL Open Font License 1.1 (OFL):
+uso, estudo, modificacao e redistribuicao livres, inclusive comercial,
+mantendo este aviso; a fonte nao pode ser vendida sozinha nem usar o nome
+reservado em versoes modificadas. Texto completo: https://openfontlicense.org

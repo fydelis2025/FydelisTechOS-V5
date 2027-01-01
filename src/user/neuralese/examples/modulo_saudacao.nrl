@@ -1,0 +1,4 @@
+# Modulo importado por outro arquivo .nrl
+funcao saudar(nome) {
+  retornar juntar("Ola, ", nome, "!")
+}

@@ -1,0 +1,8 @@
+# Decisao com se/senao e tipos claros
+texto nome = "Adiel"
+numero alinhamento = 0.9931
+se alinhamento >= 0.90 {
+  mostrar juntar("Alinhamento bom para ", nome)
+} senao {
+  mostrar "Alinhamento precisa melhorar"
+}

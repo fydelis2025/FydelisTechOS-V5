@@ -1,0 +1,10 @@
+# Biblioteca padrao minima: texto, matematica, tempo e arquivo seguro
+texto nome = maiusculas("adiel")
+numero letras = tamanho(nome)
+numero resultado = raiz(81) + potencia(2, 3)
+mostrar juntar(nome, " tem ", letras, " letras")
+mostrar resultado
+mostrar contem("FydelisTechOS", "Tech")
+escrever_arquivo("saida-neuralese.txt", juntar("Gerado em ", hoje()))
+texto lido = ler_arquivo("saida-neuralese.txt")
+mostrar lido

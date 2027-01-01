@@ -1,0 +1,24 @@
+# Exemplo Oficial Neuralese v0.2 (.nrl)
+# Conversa entre inteligencias via protocolo NRL1 + Algebra Vetorial no retorno
+
+wire link_neural {
+  protocol: "NRL1"
+  mode: 0x01
+  weights: [0.85, 0.60, 0.25, 0.90, 0.75, 0.50, 0.80, 0.95]
+}
+
+vec v_pedido = embed("Criar parser minimalista sem alocar memoria dinamica")
+vec v_foco   = vec([0.85, 0.60, 0.25, 0.90, 0.75, 0.50, 0.80, 0.95])
+vec v_ruido  = embed("explicacao longa generica e teoria desnecessaria")
+
+# Empacota o pedido e o foco no codigo interno NRL1 e envia de IA_A para IA_B
+frame pct  = pack(link_neural, v_pedido, v_foco)
+frame resp = send_recv(IA_A -> IA_B, pct)
+
+# Algebra vetorial para filtrar ruido, aplicar peso de foco e alinhar com o pedido
+vec v_filtrado  = hadamard(resp, v_foco)
+vec v_bias      = 0.30 * v_pedido
+vec v_combinado = v_filtrado + v_bias
+vec v_limpo     = v_combinado - 0.15 * v_ruido
+
+return decode(v_limpo, resp)

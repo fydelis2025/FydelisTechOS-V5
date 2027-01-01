@@ -1,0 +1,4 @@
+# Memoria local em arquivo simples do projeto
+guardar_memoria("projeto", "FydelisTechOS")
+texto projeto = lembrar_memoria("projeto")
+mostrar juntar("Projeto lembrado: ", projeto)

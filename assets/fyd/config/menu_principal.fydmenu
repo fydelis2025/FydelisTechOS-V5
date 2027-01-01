@@ -1,0 +1,73 @@
+# ============================================================================
+# FYDELISTECH OS - MENU .fydmenu v2 (grupo > subgrupo > aplicativo)
+# Formato:
+#   == Grupo
+#   == Grupo > Subgrupo
+#   icone | nome | tipo | alvo | permissao
+# permissao: todos (padrao) ou admin. Alvo desconhecido = item ignorado
+# e registrado na auditoria, sem quebrar o menu. Aplicativo novo entra
+# so registrando a linha aqui, sem recompilar o menu.
+# Alvos reais: explorer browser notepad calculadora agenda terminal
+#   commandas logs sistema config rede wifi fydelisbot neuralese fydb
+#   auditoria travar_sessao reiniciar desligar
+# ============================================================================
+
+== Escritorio
+arquivo  | FydelNotes      | func | notepad     | todos
+config   | Calculadora     | func | calculadora | todos
+agenda   | Agenda          | func | agenda      | todos
+
+== Escritorio > Office
+arquivo  | Office (C++/Qt) | func | office_qt   | todos
+
+== Escritorio > Ferramentas
+config   | Fydelis Conversor | func | conversor | todos
+
+== Escritorio > Desenvolvimento
+terminal | Fydelis ASM Studio | func | asm_studio | todos
+
+== Arquivos & Rede
+pasta    | Explorer (/fyd) | func | explorer    | todos
+wifi     | Rede & Wi-Fi    | func | wifi        | todos
+
+== Arquivos & Rede > Navegador
+ethernet | Fydelis-Web     | func | browser     | todos
+
+== Inteligencia > Assistente
+sistema  | fydelisbot      | func | fydelisbot  | todos
+
+== Inteligencia > Canal IA
+terminal | Neuralese       | func | neuralese   | todos
+
+== Inteligencia > Linguagens
+terminal | Python          | func | python      | todos
+
+== Sistema > Ferramentas
+terminal | FydelTerm       | func | terminal    | todos
+terminal | Commandas       | func | commandas   | todos
+terminal | Logs (.flog)    | func | logs        | todos
+sistema  | Painel Sistema  | func | sistema     | todos
+
+== Sistema > Dados
+disco    | fydb            | func | fydb        | todos
+sistema  | Auditoria       | func | auditoria   | admin
+
+== Sistema > Configuracao
+config   | Painel Controle | func | config      | todos
+sistema  | Dispositivos    | func | config      | todos
+
+== Sistema > Sessao
+config   | Travar Sessao   | func | travar_sessao | todos
+config   | Reiniciar       | func | reiniciar   | todos
+config   | Desligar        | func | desligar    | admin
+
+== Multimidia > Imagem
+arquivo  | Visualizador de Imagem | func | imagem | todos
+arquivo  | Fydelis Paint   | func | paint       | todos
+
+== Multimidia > Camera
+sistema  | FydelisCam      | func | fydeliscam  | todos
+sistema  | FydelisCapture  | func | fydeliscapture | todos
+
+== Sistema > Rede
+ethernet | Fydelis Monitor | func | monitor_rede | todos

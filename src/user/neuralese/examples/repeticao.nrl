@@ -1,0 +1,12 @@
+# Repeticao com repita e enquanto
+numero total = 0
+repita i de 1 ate 3 {
+  total = total + i
+  mostrar juntar("volta ", i, " total ", total)
+}
+numero contador = 0
+enquanto contador < 2 {
+  contador = contador + 1
+  mostrar juntar("enquanto ", contador)
+}
+mostrar total

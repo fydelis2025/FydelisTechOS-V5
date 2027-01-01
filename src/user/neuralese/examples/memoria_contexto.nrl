@@ -1,0 +1,14 @@
+# Memoria como contexto vetorial somado ao pedido atual
+wire canal_memoria {
+  protocol: "NRL1"
+  mode: 0x01
+  weights: [0.9, 0.9, 0.8, 0.8, 0.7, 0.7, 0.6, 0.6]
+}
+vec memoria = embed("Adiel usa fydb, Guard e FydelisTechOS")
+vec pedido = embed("Continuar o projeto sem perder o contexto")
+vec foco = vec([0.9, 0.9, 0.8, 0.8, 0.7, 0.7, 0.6, 0.6])
+vec contexto = pedido + 0.35 * memoria
+vec sinal = hadamard(contexto, foco)
+frame quadro = pack(canal_memoria, sinal, foco)
+frame resp = send_recv(IA_A -> IA_B, quadro)
+return decode(sinal, resp)

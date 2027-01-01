@@ -1,0 +1,3 @@
+# Importa funcao de outro arquivo .nrl
+importar "modulo_saudacao.nrl"
+mostrar saudar("Adiel")

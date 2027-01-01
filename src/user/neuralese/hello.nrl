@@ -1,0 +1,14 @@
+wire canal_hello {
+  protocol: "NRL1"
+  mode: 0x01
+  weights: [1.0, 0.5, 0.25]
+}
+
+vec msg = embed("Hello, World!")
+vec foco = vec([1.0, 1.0, 0.5])
+vec sinal = hadamard(msg, foco)
+
+frame quadro = pack(canal_hello, sinal, foco)
+frame resp = send_recv(IA_A -> IA_B, quadro)
+
+return decode(sinal, resp)

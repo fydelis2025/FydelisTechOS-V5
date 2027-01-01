@@ -1,0 +1,57 @@
+# FydelisTechOS - o que nunca sobe para o GitHub
+# (o subir-github.sh usa a mesma lista na copia limpa)
+
+# Compilacao e montagem
+build/
+kernel/build/
+esp/
+__pycache__/
+*.pyc
+*.o
+*.d
+*.a
+*.bin
+*.map
+*.efi
+
+# Discos e maquinas virtuais (vao como arquivo de lancamento, nao no codigo)
+*.img
+*.iso
+*.qcow2
+*.vhd
+*.vhdx
+*.vdi
+*.vmdk
+*.ova
+*.ovf
+
+# Chaves, certificados e segredos - nunca versionar
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.crt
+*.der
+.env
+.env.*
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+.fydelis_keys/
+
+# Backups e temporarios
+backup/
+backups/
+*-backup/
+*.bak
+*.backup
+*~
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+
+# Pasta pessoal de envio do Adiel
+enviar/

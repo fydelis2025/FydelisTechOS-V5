@@ -1,0 +1,21 @@
+# Conversa entre IAs usando decisao, funcao e resposta tipada
+canal canal_comandos {
+  protocolo: "NRL1"
+  modo: 0x01
+  pesos: [1.0, 1.0, 0.5]
+}
+funcao preparar(texto) {
+  retornar embed(texto)
+}
+vetor pedido = preparar("Proteger o FydelisTechOS")
+vetor foco = vetor([1.0, 1.0, 0.5])
+vetor sinal = hadamard(pedido, foco)
+frame quadro = pack(canal_comandos, sinal, foco)
+resposta resp = send_recv(IA_A -> IA_B, quadro)
+numero qualidade = similaridade(sinal, resp)
+se qualidade >= 0.90 {
+  mostrar "Conversa alinhada"
+} senao {
+  mostrar "Conversa precisa de revisao"
+}
+return decode(sinal, resp)

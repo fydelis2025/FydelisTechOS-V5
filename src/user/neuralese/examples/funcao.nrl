@@ -1,0 +1,8 @@
+# Funcao propria com escopo local
+numero valor = 10
+funcao dobro(numero) {
+  numero valor = numero * 2
+  retornar valor
+}
+mostrar dobro(21)
+mostrar valor

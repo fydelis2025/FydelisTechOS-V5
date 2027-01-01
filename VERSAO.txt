@@ -1,0 +1,44 @@
+FydelisTechOS V5.4.2-https-energia
+Autor e criador: Adiel Santos Fontes (fyd_)
+Gemini - mentor de Adiel
+Muse - coautor/bancada ao lado de Adiel
+Fonte padrao: Fydelis UI (Noto Sans leve, Regular + SemiBold, OFL)
+Tela automatica no boot: EDID/GOP/maior modo seguro, login e desktop
+ja nascem em tela inteira na resolucao do monitor
+Clique do mouse, aplicativos sem kernel panic, Neuralese abre sem
+travar, aviso fydelisbot ativo, sem aviso fcfg falso no log
+Login/fydb/Neuralese/fydelisbot/auditoria/commandas/instalador integrados
+Apps do Adiel em C leve: Conversor, ASM Studio, FydelisCam,
+FydelisCapture, Fydelis Monitor, Visualizador BMP/PNG/JPG, Fydelis Paint
+V5.3.3: janelas arrastaveis, Fechar do fydelisbot, clique direito,
+lixeira, FydelisExplorer listando de verdade, internet DHCP/DNS/TCP/
+HTTP, JSON padrao (Neuralese/config/lixeira), fundo BMP/PNG/JPG com
+previa e persistencia, webcam UVC detectada com permissao/indicador/
+auditoria (streaming proxima fase), instalador com confirmacao
+APAGAR sem tocar o disco de boot, ajuda no commandas
+Estrutura de pastas carregada no boot: 41 pastas sistema+usuario +
+lixeira, idempotente, preserva o que ja existe (comando estrutura)
+V5.4.1-commands: HTTPS/TLS 1.3 real no Fydelis-Web (digitar o nome do
+site abre seguro; IP local abre HTTP do firewall; erro por etapa
+DNS/TCP/TLS/HTTP), Office leve Writer/Calc/Slide no menu Escritorio,
+userland ELF em ring 3 (comando executar, hello codigo 42), webcam
+sem travar (busca com prazo/cancelar), instalador com backup CRC32
+antes de apagar e verificacao pos-instalacao, FS le arquivo copiado
+do Linux/Windows (cluster alto nao le mais o horario da entrada)
+V5.4.1-commands: ajuda por categoria/comando (ajuda, ajuda rede,
+ajuda internet), catalogo unico de 53 comandos = commands.asm sem
+comando fantasma, Tab e sugestao pelo mesmo catalogo, COMMANDS.md;
+HTTPS sem #UD em CPU/VM sem RDRAND (CPUID antes da instrucao),
+SSE OSFXSR+OSXMMEXCPT, compilar.sh build limpa sem depender do
+relogio da maquina
+Fydelis-Web renderiza HTML/CSS basico (titulo/textos/links/botoes/
+formulario/cores/rolagem, sem JavaScript); fonte so em Ver fonte
+V5.4.2-https-energia: mensagem antiga de HTTPS removida de todos os
+caminhos (TLS 1.3 digitado com/sem https://, maiusculas ok), versao
+visivel login/menu/Fydelis-Web/versao; Desligar/Reiniciar com
+confirmacao + ACPI _S5_ + salvamento, VM recusou = interface volta
+com mensagem (nunca tela congelada), Bloquear volta ao login;
+ISO bootavel ./gerar-iso.sh (El Torito, instalador da ISO com backup
+CRC32, disco com sistema nunca e alvo), VirtualBox/VM
+./gerar-virtualbox.sh (VDI/VHD + .vbox + ISO, --vmware VMDK/VMX,
+nunca apaga VM existente) - guia ISO-VIRTUALBOX.md

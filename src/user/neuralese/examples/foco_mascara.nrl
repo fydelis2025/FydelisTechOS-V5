@@ -1,0 +1,14 @@
+# Mascara de foco: reforca seguranca e reduz ruido
+wire canal_foco {
+  protocol: "NRL1"
+  mode: 0x04
+  weights: [1.0, 1.0, 0.2, 0.2, 1.0, 0.5, 0.5, 0.1]
+}
+vec tema = embed("seguranca, auditoria e resposta curta")
+vec mascara = vec([1.0, 1.0, 0.2, 0.2, 1.0, 0.5, 0.5, 0.1])
+vec ruido = embed("texto longo sem relacao com o pedido")
+vec sinal = hadamard(tema, mascara)
+vec limpo = sinal - 0.10 * ruido
+frame quadro = pack(canal_foco, limpo, mascara)
+frame resp = send_recv(IA_A -> IA_B, quadro)
+return decode(limpo, resp)

@@ -1,0 +1,13 @@
+# Exemplo conceitual para a V5: servico do sistema conversa por Neuralese.
+# Hoje roda local no interpretador; nativo na V5 e o caminho documentado.
+wire canal_sistema {
+  protocol: "NRL1"
+  mode: 0x04
+  weights: [1.0, 1.0, 1.0, 0.8, 0.8, 0.6, 0.6, 0.6]
+}
+vec evento = embed("verificar alinhamento de servico do FydelisTechOS")
+vec foco = vec([1.0, 1.0, 1.0, 0.8, 0.8, 0.6, 0.6, 0.6])
+vec sinal = hadamard(evento, foco)
+frame quadro = pack(canal_sistema, sinal, foco)
+frame resp = send_recv(SISTEMA -> IA_LOCAL, quadro)
+return decode(sinal, resp)
