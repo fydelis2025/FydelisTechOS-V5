@@ -57,6 +57,57 @@ fyd_confirmar() {
   esac
 }
 
+
+# Autenticacao e erro remoto: distinguir token/permissao de historico.
+fyd_modo_auth="nenhum"
+fyd_usuario=""
+fyd_token=""
+fyd_askpass=""
+fyd_dono=""
+
+fyd_limpar_token() {
+  [ -n "$fyd_askpass" ] && rm -f "$fyd_askpass"
+  fyd_askpass=""
+  unset fyd_token FYDELIS_GIT_TOKEN
+}
+trap fyd_limpar_token EXIT
+
+fyd_git_remoto() {
+  if [ "$fyd_modo_auth" = "token" ]; then
+    FYDELIS_GIT_USUARIO="$fyd_usuario" FYDELIS_GIT_TOKEN="$fyd_token" \
+      GIT_ASKPASS="$fyd_askpass" GIT_TERMINAL_PROMPT=0 git "$@"
+  else
+    git "$@"
+  fi
+}
+
+# Mostra a saida do git e explica a causa certa. Nunca mostra o token.
+fyd_falha_remota() {
+  local fyd_arquivo="$1" fyd_acao="$2"
+  cat "$fyd_arquivo"
+  echo
+  if grep -qiE "rejected|non-fast-forward|fetch first" "$fyd_arquivo"; then
+    echo "PAROU: o GitHub recebeu trabalho novo durante o envio e o"
+    echo "historico divergiu de novo. Isso NAO e problema de token."
+    echo "Rode ./subir-github.sh outra vez: ele busca, integra sem"
+    echo "apagar nada e envia. Nunca use force push."
+  elif grep -qiE "authentication failed|invalid username or token|bad credentials|401|403|permission to .* denied|write access.*not granted" "$fyd_arquivo"; then
+    echo "PAROU: o GitHub recusou a autenticacao/permissao ao $fyd_acao."
+    echo "Confira: usuario e o dono do repositorio (nao o e-mail),"
+    echo "token valido e permissao Contents = Read and write neste"
+    echo "repositorio. Nada foi enviado."
+  elif grep -qiE "permission denied \(publickey\)" "$fyd_arquivo"; then
+    echo "PAROU: chave SSH recusada pelo GitHub. Confira a chave"
+    echo "cadastrada na sua conta. Nada foi enviado."
+  else
+    echo "PAROU: falha ao $fyd_acao (veja a mensagem do git acima)."
+    echo "Nada foi apagado. Se nao reconhecer o erro, me mande a tela."
+  fi
+  rm -f "$fyd_arquivo"
+  fyd_limpar_token
+  exit 1
+}
+
 command -v git >/dev/null 2>&1 || fyd_erro "git nao encontrado. Instale com: sudo apt install git"
 
 echo "FydelisTechOS - subir para o GitHub com seguranca"
@@ -103,8 +154,17 @@ fyd_exclusoes=(
 )
 
 if command -v rsync >/dev/null 2>&1; then
-  rsync -a --delete "${fyd_exclusoes[@]}" "$fyd_origem/" "$fyd_destino/" \
-    || fyd_erro "a copia falhou (rsync)."
+  # Atualizando copia que ja existe: SEM --delete, senao arquivo que veio
+  # do GitHub na integracao (ex.: README criado la) seria apagado e a
+  # exclusao iria no proximo commit. Arquivo removido do projeto sai na
+  # mao, com a lista mostrada antes do commit.
+  if [ "$fyd_atualizar" -eq 1 ]; then
+    rsync -a "${fyd_exclusoes[@]}" "$fyd_origem/" "$fyd_destino/" \
+      || fyd_erro "a copia falhou (rsync)."
+  else
+    rsync -a --delete "${fyd_exclusoes[@]}" "$fyd_origem/" "$fyd_destino/" \
+      || fyd_erro "a copia falhou (rsync)."
+  fi
 else
   # Sem rsync: tar com as mesmas exclusoes (padroes sem a barra final).
   fyd_tar_excl=()
@@ -218,6 +278,9 @@ else
   git remote add origin "$fyd_repo"
 fi
 echo "Destino: $fyd_repo (branch main)"
+# Dono do repositorio = usuario do GitHub (nunca o e-mail).
+fyd_dono="$(printf '%s' "$fyd_repo" | sed -nE 's#^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+)/.*#\2#p')"
+[ -n "$fyd_dono" ] && echo "Usuario do GitHub: $fyd_dono"
 
 # Autenticacao: 1) gh oficial no navegador; 2) SSH; 3) token no prompt oculto.
 fyd_usar_gh=0
@@ -247,19 +310,30 @@ esac
 fyd_confirmar "Confirma ENVIAR agora para o GitHub?" \
   || fyd_erro "voce nao confirmou o envio. O commit local ficou guardado."
 
+# Credenciais: token so no prompt oculto e na memoria. O usuario e o dono
+# do repositorio (ex.: fydelis2025), nunca o e-mail.
 if [ "$fyd_usar_gh" -eq 1 ]; then
   gh auth setup-git >/dev/null 2>&1 || true
-  git push -u origin main || fyd_erro "o envio falhou. Confira o endereco e a permissao do token/chave."
+  fyd_modo_auth="gh"
 elif case "$fyd_repo" in https://*) true;; *) false;; esac; then
-  # Token so na memoria, prompt oculto, fora da URL e do historico do shell.
-  printf 'Usuario do GitHub: '; read -r fyd_usuario || fyd_usuario=""
+  if [ -n "$fyd_dono" ]; then
+    printf 'Usuario do GitHub [%s]: ' "$fyd_dono"
+  else
+    printf 'Usuario do GitHub: '
+  fi
+  read -r fyd_usuario || fyd_usuario=""
+  case "$fyd_usuario" in
+    "")
+      fyd_usuario="$fyd_dono" ;;
+    *@*)
+      echo "Isso parece e-mail, nao usuario. Vou usar o dono do repositorio: $fyd_dono"
+      fyd_usuario="$fyd_dono" ;;
+  esac
   [ -n "$fyd_usuario" ] || fyd_erro "usuario vazio."
   printf 'Token (oculto, nao aparece): '
   read -rs fyd_token || fyd_token=""
   echo
   [ -n "$fyd_token" ] || fyd_erro "token vazio."
-  # O git pergunta usuario/token pelo askpass temporario; o arquivo some
-  # logo depois e o token nunca entra na URL nem na lista de processos.
   fyd_askpass="$(mktemp)"
   chmod 700 "$fyd_askpass"
   cat > "$fyd_askpass" <<'EOF'
@@ -269,15 +343,66 @@ case "$1" in
   *)          printf '%s' "$FYDELIS_GIT_TOKEN" ;;
 esac
 EOF
-  FYDELIS_GIT_USUARIO="$fyd_usuario" FYDELIS_GIT_TOKEN="$fyd_token" \
-    GIT_ASKPASS="$fyd_askpass" GIT_TERMINAL_PROMPT=0 \
-    git push -u origin main
-  fyd_status=$?
-  rm -f "$fyd_askpass"
-  unset fyd_token FYDELIS_GIT_TOKEN
-  [ "$fyd_status" -eq 0 ] || fyd_erro "o envio falhou. Confira usuario, token e permissao Contents do token."
+  fyd_modo_auth="token"
 else
-  git push -u origin main || fyd_erro "o envio falhou. Confira a chave SSH cadastrada no GitHub."
+  fyd_modo_auth="ssh"
+fi
+
+# ------------------------------------------------- integrar antes de enviar
+# O repositorio remoto pode ter trabalho que nao esta aqui (ex.: README
+# criado no GitHub). Buscar e integrar ANTES do push, sem apagar nada e
+# nunca com force push.
+fyd_passo 5 "buscar o que ja esta no GitHub e integrar"
+fyd_saida="$(mktemp)"
+if fyd_git_remoto fetch origin '+refs/heads/main:refs/remotes/origin/main' >"$fyd_saida" 2>&1; then
+  cat "$fyd_saida"
+  if git merge-base --is-ancestor refs/remotes/origin/main HEAD; then
+    echo "Seu historico ja contem o do GitHub. Nada para integrar."
+  elif git merge-base --is-ancestor HEAD refs/remotes/origin/main; then
+    echo "O GitHub esta na frente: atualizando sua copia (fast-forward)..."
+    git merge --ff-only refs/remotes/origin/main \
+      || { rm -f "$fyd_saida"; fyd_limpar_token; fyd_erro "nao consegui atualizar a copia local. Nada foi apagado nem enviado."; }
+  else
+    echo "Historicos diferentes: o GitHub tem trabalho que nao esta aqui"
+    echo "e aqui tem trabalho novo. Integrando os dois, sem apagar nenhum..."
+    if git merge-base HEAD refs/remotes/origin/main >/dev/null 2>&1; then
+      git merge --no-edit refs/remotes/origin/main >"$fyd_saida" 2>&1
+    else
+      git merge --allow-unrelated-histories --no-edit refs/remotes/origin/main >"$fyd_saida" 2>&1
+    fi
+    if [ $? -ne 0 ]; then
+      cat "$fyd_saida"
+      git merge --abort >/dev/null 2>&1 || true
+      rm -f "$fyd_saida"; fyd_limpar_token
+      echo
+      echo "PAROU: conflito ao integrar o que esta no GitHub com o daqui."
+      echo "Nada foi enviado e nada foi apagado: seu commit local continua"
+      echo "guardado em $fyd_destino e o GitHub ficou como estava."
+      echo "Nao use force push. Me mande esta tela que eu ajudo a resolver"
+      echo "arquivo por arquivo."
+      exit 1
+    fi
+    cat "$fyd_saida"
+    echo "Integracao feita: trabalho do GitHub e o seu, juntos."
+  fi
+else
+  if grep -qiE "couldn.t find remote ref|remote branch.*not found|does not appear to be a git repository" "$fyd_saida" \
+     && ! grep -qiE "authentication failed|permission denied|403|401" "$fyd_saida"; then
+    echo "Repositorio remoto ainda sem branch main (vazio). Segue para o primeiro envio."
+  else
+    fyd_falha_remota "$fyd_saida" "buscar o repositorio remoto"
+  fi
+fi
+rm -f "$fyd_saida"
+
+fyd_passo 6 "enviar para o GitHub"
+fyd_saida="$(mktemp)"
+if fyd_git_remoto push -u origin main >"$fyd_saida" 2>&1; then
+  cat "$fyd_saida"
+  rm -f "$fyd_saida"
+  fyd_limpar_token
+else
+  fyd_falha_remota "$fyd_saida" "enviar"
 fi
 
 echo

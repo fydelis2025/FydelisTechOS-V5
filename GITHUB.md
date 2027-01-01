@@ -37,6 +37,19 @@ e nunca deve ser colado em chat. Duas formas seguras:
 Quem usa chave SSH pode informar o endereço `git@github.com:...` e o
 script usa a chave local.
 
+## Se o GitHub já tiver trabalho (histórico divergente)
+
+Se o repositório foi criado com README/licença no GitHub, o envio direto
+é recusado com `fetch first` — isso **não** é problema de token. O script
+agora busca o que está no GitHub e integra com o seu trabalho antes de
+enviar, sem apagar nenhum dos dois e nunca com force push. Se houver
+conflito no mesmo arquivo, ele para, desfaz a integração e preserva tudo:
+me mande a tela que resolvemos arquivo por arquivo.
+
+O usuário do GitHub é o dono do repositório (ex.: `fydelis2025`), não o
+e-mail. O script já sugere o usuário certo a partir do endereço; é só
+apertar Enter e colar o token no prompt oculto.
+
 ## Se o script parar por segredo
 
 Ele mostra só o nome do arquivo, nunca o valor. Tire o segredo do
