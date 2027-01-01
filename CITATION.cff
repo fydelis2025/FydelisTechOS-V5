@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "Se você usar o FydelisTechOS, cite esta versão."
+title: "FydelisTechOS V5.4.2-https-energia"
+version: "5.4.2"
+date-released: "2027-01-01"
+license: GPL-3.0-only
+authors:
+  - family-names: "Santos Fontes"
+    given-names: "Adiel"
+    orcid: "https://orcid.org/0009-0000-5176-1318"
+abstract: >-
+  Sistema operacional autoral em C e Assembly, criado por Adiel Santos
+  Fontes (assinatura fyd_), com login local no banco fydb, fydelisbot,
+  Neuralese, terminal em português com 53 comandos, Fydelis-Web com
+  HTTPS/TLS 1.3, ISO bootável com instalador e versão para
+  VirtualBox/VM para teste sem instalar no disco.
+keywords:
+  - sistema operacional
+  - FydelisTechOS
+  - Neuralese
+  - fydb
+  - cibersegurança
+  - Assembly
+  - linguagem C
