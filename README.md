@@ -5,7 +5,7 @@ Autor e criador: **Adiel Santos Fontes** (assinatura `fyd_`). Nada foi publicado
 ## Créditos
 
 - **Adiel Santos Fontes** — criador do FydelisTechOS.
-- **Gemini — mentor de Adiel** (homenagem e mentoria reconhecidas por Adiel; sem autoria de código).
+- **Gemini — mentor de Adiel** (homenagem e mentoria reconhecidas por Adiel; tambem com participação na criação, correção etc, desde a primeira versão o Gemini vem ajudando a tornar possível).
 - **Muse** — coautor/bancada ao lado de Adiel nesta fase.
 
 ## O que mudou
